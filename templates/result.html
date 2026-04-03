@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% block title %}Result — WaterGuard{% endblock %}
+
+{% block content %}
+<div class="result-page">
+    <!-- Result Banner -->
+    <div class="result-banner {{ 'potable' if result == 'Potable' else 'hazardous' }}">
+        <div class="result-label">Water Quality Prediction</div>
+        <div class="result-value">
+            {{ '✅' if result == 'Potable' else '⚠️' }} {{ result }}
+        </div>
+        <div>Confidence: <strong>{{ confidence }}%</strong></div>
+        <div class="confidence-bar">
+            <div class="confidence-fill" style="width: {{ confidence }}%"></div>
+        </div>
+    </div>
+
+    <!-- Risk Summary -->
+    <div class="risk-summary">
+        <strong>📋 Risk Summary:</strong> {{ risk_summary }}
+    </div>
+
+    <!-- Risk Factor Table -->
+    <div class="card" style="margin-bottom: 24px; padding: 0; overflow: hidden;">
+        <div style="padding: 20px 24px 0;">
+            <h3 style="color: var(--primary-dark);">Parameter Analysis</h3>
+        </div>
+        <div class="history-table" style="padding: 12px;">
+            <table class="risk-table">
+                <thead>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Your Value</th>
+                        <th>WHO Limit</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rf in risk_factors %}
+                    <tr>
+                        <td><strong>{{ rf.label }}</strong></td>
+                        <td style="font-family: var(--mono);">{{ rf.value }} {{ rf.unit }}</td>
+                        <td>
+                            {% if rf.name == 'ph' %}
+                            {{ rf.threshold_min }} – {{ rf.threshold_max }}
+                            {% else %}
+                            < {{ rf.threshold_max }} {{ rf.unit }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="status-badge status-{{ rf.status }}">
+                                {% if rf.status == 'safe' %}✓ Safe{% elif rf.status == 'warning' %}⚠ Warning{% else %}✗ Exceeds{% endif %}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-grid">
+        <div class="chart-container">
+            <h3>📊 Parameter Values vs WHO Limits</h3>
+            <canvas id="paramChart" height="260"></canvas>
+        </div>
+        <div class="chart-container">
+            <h3>🎯 Feature Importance (Model)</h3>
+            <canvas id="importanceChart" height="260"></canvas>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="actions-row">
+        <a href="{{ url_for('predict_form') }}" class="btn btn-primary">🧪 New Test</a>
+        {% if result == 'Potable' %}
+        <a href="{{ url_for('certificate', pred_id=pred_id) }}" class="btn btn-accent">📜 View Certificate</a>
+        {% endif %}
+        <a href="{{ url_for('trends') }}" class="btn btn-outline">📈 View Trends</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Parameter comparison chart
+const riskFactors = {{ risk_factors | tojson }};
+const labels = riskFactors.map(r => r.label);
+const values = riskFactors.map(r => r.value);
+const limits = riskFactors.map(r => r.threshold_max);
+const bgColors = riskFactors.map(r => {
+    if (r.status === 'safe') return 'rgba(10, 110, 92, 0.7)';
+    if (r.status === 'warning') return 'rgba(240, 173, 78, 0.7)';
+    return 'rgba(217, 83, 79, 0.7)';
+});
+
+new Chart(document.getElementById('paramChart'), {
+    type: 'bar',
+    data: {
+        labels: labels,
+        datasets: [
+            {
+                label: 'Your Value',
+                data: values,
+                backgroundColor: bgColors,
+                borderRadius: 4,
+            },
+            {
+                label: 'WHO Limit',
+                data: limits,
+                type: 'line',
+                borderColor: '#d9534f',
+                borderDash: [6, 3],
+                pointStyle: 'dash',
+                pointRadius: 0,
+                fill: false,
+                borderWidth: 2,
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { position: 'bottom' } },
+        scales: {
+            x: { ticks: { maxRotation: 45 } },
+            y: { beginAtZero: true }
+        }
+    }
+});
+
+// Feature importance chart
+const importance = {{ feature_importance | tojson }};
+new Chart(document.getElementById('importanceChart'), {
+    type: 'doughnut',
+    data: {
+        labels: importance.map(f => f.label),
+        datasets: [{
+            data: importance.map(f => f.importance),
+            backgroundColor: [
+                '#0a6e5c', '#12a88a', '#1bc9a5', '#4dd9bc',
+                '#7de4ce', '#a3eddf', '#f0c040', '#f0ad4e', '#d9534f'
+            ],
+            borderWidth: 2,
+            borderColor: '#fff',
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { position: 'bottom', labels: { font: { size: 11 } } }
+        }
+    }
+});
+</script>
+{% endblock %}

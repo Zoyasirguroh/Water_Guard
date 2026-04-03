@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}About — WaterGuard{% endblock %}
+
+{% block content %}
+<div class="about-page">
+    <h1 style="color: var(--primary-dark); font-size: 2rem; margin-bottom: 4px;">About WaterGuard</h1>
+    <p style="color: var(--text-muted); margin-bottom: 32px;">Potable Water Quality Predictor using Machine Learning</p>
+
+    <div class="card" style="margin-bottom: 24px;">
+        <h2 style="margin-top: 0;">Project Overview</h2>
+        <p>Access to clean and safe drinking water is a fundamental human right. However, contamination from industrial runoff, agricultural chemicals, and poor sanitation continues to threaten water sources worldwide. Manual water testing is slow and often inaccessible to rural and developing communities that need it most.</p>
+        <p>WaterGuard is a machine learning-powered web application that enables instant water quality prediction. By entering sensor readings into a simple web form, users receive an immediate assessment of whether the water sample is safe to drink — along with a detailed risk analysis.</p>
+    </div>
+
+    <div class="card" style="margin-bottom: 24px;">
+        <h2 style="margin-top: 0;">Objectives</h2>
+        <p>1. Develop a web application for instant water quality prediction using Machine Learning.<br>
+        2. Provide interpretable risk output identifying which parameters caused a hazardous flag.<br>
+        3. Allow users to track trends in water quality over time using visual charts.<br>
+        4. Generate a downloadable safety certificate for potable water samples.<br>
+        5. Create a simple, mobile-responsive interface accessible in the field.</p>
+    </div>
+
+    <div class="card" style="margin-bottom: 24px;">
+        <h2 style="margin-top: 0;">Tech Stack</h2>
+        <div class="tech-badges">
+            <span class="tech-badge">🐍 Python</span>
+            <span class="tech-badge">🌶️ Flask</span>
+            <span class="tech-badge">🚀 XGBoost</span>
+            <span class="tech-badge">📊 Chart.js</span>
+            <span class="tech-badge">🎨 HTML/CSS</span>
+            <span class="tech-badge">📄 ReportLab (PDF)</span>
+            <span class="tech-badge">📦 scikit-learn</span>
+            <span class="tech-badge">🔢 NumPy / Pandas</span>
+        </div>
+        <p style="margin-top: 12px;"><strong>Dataset:</strong> Kaggle Water Potability Dataset — 3,276 water body samples, supplemented by WHO water-quality threshold references.</p>
+        <p><strong>Model:</strong> XGBoost Classifier with 200 estimators, achieving ~85% accuracy on test data.</p>
+    </div>
+
+    <div class="card" style="margin-bottom: 24px;">
+        <h2 style="margin-top: 0;">System Flow</h2>
+        <div class="flow-steps">
+            <div class="flow-step">
+                <div class="step-num">1</div>
+                <h4>Form Input</h4>
+                <p>User enters 9 water quality sensor readings</p>
+            </div>
+            <div class="flow-step">
+                <div class="step-num">2</div>
+                <h4>Flask API</h4>
+                <p>Backend validates & preprocesses the data</p>
+            </div>
+            <div class="flow-step">
+                <div class="step-num">3</div>
+                <h4>XGBoost</h4>
+                <p>ML model runs inference on the input</p>
+            </div>
+            <div class="flow-step">
+                <div class="step-num">4</div>
+                <h4>Risk Analysis</h4>
+                <p>Parameters compared against WHO thresholds</p>
+            </div>
+            <div class="flow-step">
+                <div class="step-num">5</div>
+                <h4>Result</h4>
+                <p>Potable/Hazardous with confidence & charts</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 24px;">
+        <h2 style="margin-top: 0;">WHO Water Quality Parameters</h2>
+        <div class="history-table">
+            <table class="risk-table">
+                <thead>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Safe Range</th>
+                        <th>Unit</th>
+                        <th>Why It Matters</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>pH</td><td>6.5 – 8.5</td><td>—</td><td>Acidity/alkalinity; extreme values cause corrosion or scaling</td></tr>
+                    <tr><td>Hardness</td><td>< 300</td><td>mg/L</td><td>High levels cause scaling and reduce soap effectiveness</td></tr>
+                    <tr><td>TDS (Solids)</td><td>< 30,000</td><td>mg/L</td><td>Indicates dissolved minerals and salts</td></tr>
+                    <tr><td>Chloramines</td><td>< 7</td><td>mg/L</td><td>Disinfectant; excess causes taste/odor issues</td></tr>
+                    <tr><td>Sulfate</td><td>< 350</td><td>mg/L</td><td>High sulfate causes gastrointestinal issues</td></tr>
+                    <tr><td>Conductivity</td><td>< 500</td><td>μS/cm</td><td>Measure of ionic content in water</td></tr>
+                    <tr><td>Organic Carbon</td><td>< 15</td><td>mg/L</td><td>Indicates organic contamination</td></tr>
+                    <tr><td>Trihalomethanes</td><td>< 80</td><td>μg/L</td><td>Chlorination byproducts; carcinogenic risk</td></tr>
+                    <tr><td>Turbidity</td><td>< 4</td><td>NTU</td><td>Cloudiness; indicates suspended particles</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 style="margin-top: 0;">Project Credits</h2>
+        <p><strong>Name:</strong> Mohammed Hasan A<br>
+        <strong>Reg No:</strong> U03MS23S0113<br>
+        <strong>Project Guide:</strong> Sneha S<br>
+        <strong>Institution:</strong> The Oxford College of Science<br>
+        <strong>Academic Year:</strong> 2025-26</p>
+    </div>
+</div>
+{% endblock %}

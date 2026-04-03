@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard — WaterGuard{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+    <h2 style="color: var(--primary-dark); margin-bottom: 4px;">🛡️ Admin Dashboard</h2>
+    <p style="color: var(--text-muted); margin-bottom: 30px;">System overview and user management.</p>
+
+    <!-- Stats Grid -->
+    <div class="stat-grid">
+        <div class="stat-card">
+            <div class="stat-num">{{ stats.total_tests }}</div>
+            <div class="stat-label">Total Tests</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num" style="color: var(--success);">{{ stats.potable }}</div>
+            <div class="stat-label">Potable Results</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num" style="color: var(--danger);">{{ stats.hazardous }}</div>
+            <div class="stat-label">Hazardous Results</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num" style="color: var(--info);">{{ stats.total_users }}</div>
+            <div class="stat-label">Registered Users</div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-grid">
+        <div class="chart-container">
+            <h3>Results Distribution</h3>
+            <canvas id="pieChart" height="220"></canvas>
+        </div>
+        <div class="chart-container">
+            <h3>Tests Per User</h3>
+            <canvas id="userChart" height="220"></canvas>
+        </div>
+    </div>
+
+    <!-- Users Table -->
+    <div class="card" style="margin-top: 24px; padding: 0; overflow: hidden;">
+        <div style="padding: 20px 24px 0;">
+            <h3 style="color: var(--primary-dark);">👥 Registered Users</h3>
+        </div>
+        <div class="history-table" style="padding: 12px;">
+            <table class="risk-table">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Full Name</th>
+                        <th>Role</th>
+                        <th>Joined</th>
+                        <th>Tests Run</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in stats.users %}
+                    <tr>
+                        <td style="font-family: var(--mono);">{{ u.username }}</td>
+                        <td>{{ u.name }}</td>
+                        <td>
+                            <span class="status-badge {{ 'status-warning' if u.role == 'admin' else 'status-safe' }}">
+                                {{ u.role|upper }}
+                            </span>
+                        </td>
+                        <td>{{ u.created[:10] }}</td>
+                        <td>{{ u.tests }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Recent Predictions -->
+    <div class="card" style="margin-top: 24px; padding: 0; overflow: hidden;">
+        <div style="padding: 20px 24px 0;">
+            <h3 style="color: var(--primary-dark);">🕐 Recent Predictions (Last 20)</h3>
+        </div>
+        <div class="history-table" style="padding: 12px;">
+            {% if stats.recent_predictions|length == 0 %}
+            <div class="empty-state" style="padding: 30px;">
+                <p>No predictions yet.</p>
+            </div>
+            {% else %}
+            <table class="risk-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Date</th>
+                        <th>Result</th>
+                        <th>Confidence</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in stats.recent_predictions %}
+                    <tr>
+                        <td style="font-family: var(--mono); font-size: 0.8rem;">{{ p.id }}</td>
+                        <td>{{ p.user }}</td>
+                        <td>{{ p.timestamp[:16].replace('T', ' ') }}</td>
+                        <td>
+                            <span class="status-badge {{ 'status-safe' if p.result == 'Potable' else 'status-danger' }}">
+                                {{ p.result }}
+                            </span>
+                        </td>
+                        <td>{{ p.confidence }}%</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Pie chart
+const potable = {{ stats.potable }};
+const hazardous = {{ stats.hazardous }};
+if (potable + hazardous > 0) {
+    new Chart(document.getElementById('pieChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Potable', 'Hazardous'],
+            datasets: [{
+                data: [potable, hazardous],
+                backgroundColor: ['#0a6e5c', '#d9534f'],
+                borderWidth: 3,
+                borderColor: '#fff',
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+} else {
+    document.getElementById('pieChart').parentElement.innerHTML += '<div class="empty-state" style="padding:20px"><p>No data yet</p></div>';
+}
+
+// User bar chart
+const users = {{ stats.users | tojson }};
+if (users.length > 0) {
+    new Chart(document.getElementById('userChart'), {
+        type: 'bar',
+        data: {
+            labels: users.map(u => u.name),
+            datasets: [{
+                label: 'Tests Run',
+                data: users.map(u => u.tests),
+                backgroundColor: '#12a88a',
+                borderRadius: 4,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+    });
+}
+</script>
+{% endblock %}

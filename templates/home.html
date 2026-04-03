@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}WaterGuard — Safe Water Prediction{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <h1>💧 WaterGuard</h1>
+    <p>Instant water quality prediction powered by Machine Learning. Enter your sensor readings and know if your water is safe — in seconds.</p>
+    <div>
+        {% if session.get('user') %}
+        <a href="{{ url_for('predict_form') }}" class="btn btn-accent btn-lg">Test Water Now →</a>
+        {% else %}
+        <a href="{{ url_for('register') }}" class="btn btn-accent btn-lg">Get Started Free →</a>
+        <a href="{{ url_for('login') }}" class="btn btn-white btn-lg" style="margin-left:12px;">Login</a>
+        {% endif %}
+    </div>
+    <div class="hero-stats">
+        <div class="hero-stat">
+            <span class="num">{{ stats.total_tests }}</span>
+            <span class="label">Tests Run</span>
+        </div>
+        <div class="hero-stat">
+            <span class="num">{{ stats.potable }}</span>
+            <span class="label">Safe Samples</span>
+        </div>
+        <div class="hero-stat">
+            <span class="num">{{ stats.hazardous }}</span>
+            <span class="label">Flagged Hazardous</span>
+        </div>
+        <div class="hero-stat">
+            <span class="num">{{ stats.users }}</span>
+            <span class="label">Users</span>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section">
+    <div class="container">
+        <h2 class="section-title">How WaterGuard Works</h2>
+        <p class="section-sub">A simple 3-step process to determine water potability using an XGBoost ML classifier trained on 3,276+ water samples.</p>
+        <div class="features-grid">
+            <div class="card feature-card">
+                <div class="feature-icon">📝</div>
+                <h3>Enter Sensor Data</h3>
+                <p>Input 9 water quality parameters: pH, turbidity, TDS, chloramines, sulfate, conductivity, organic carbon, trihalomethanes, and hardness.</p>
+            </div>
+            <div class="card feature-card">
+                <div class="feature-icon">🤖</div>
+                <h3>ML Prediction</h3>
+                <p>Our XGBoost classifier instantly analyzes the data against WHO thresholds and returns a Potable or Hazardous prediction with confidence score.</p>
+            </div>
+            <div class="card feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Risk Analysis</h3>
+                <p>Get a detailed breakdown of which parameters are safe, at warning level, or exceeding limits — with visual charts and trend tracking.</p>
+            </div>
+            <div class="card feature-card">
+                <div class="feature-icon">📜</div>
+                <h3>Safety Certificate</h3>
+                <p>Download a professional PDF safety certificate for potable water samples — useful for community records and water inspections.</p>
+            </div>
+            <div class="card feature-card">
+                <div class="feature-icon">📈</div>
+                <h3>Trend Monitoring</h3>
+                <p>Track water quality over multiple tests. Visualize trends in key parameters to identify patterns and deterioration early.</p>
+            </div>
+            <div class="card feature-card">
+                <div class="feature-icon">📱</div>
+                <h3>Mobile Responsive</h3>
+                <p>Works on any device — smartphones, tablets, or desktops. Perfect for field use in rural and developing communities.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="section" style="background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: white; text-align: center; margin-top: 0;">
+    <h2 style="font-size: 1.8rem; margin-bottom: 12px;">Start Testing Water Quality Today</h2>
+    <p style="opacity: 0.9; margin-bottom: 24px;">Join WaterGuard and make safe drinking water accessible through technology.</p>
+    {% if not session.get('user') %}
+    <a href="{{ url_for('register') }}" class="btn btn-accent btn-lg">Create Free Account →</a>
+    {% else %}
+    <a href="{{ url_for('predict_form') }}" class="btn btn-accent btn-lg">Run a New Test →</a>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}WaterGuard{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('home') }}" class="nav-brand">
+                <span class="brand-icon">💧</span>
+                <span class="brand-text">WaterGuard</span>
+            </a>
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+                <span></span><span></span><span></span>
+            </button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="{{ url_for('home') }}" class="{% if request.endpoint == 'home' %}active{% endif %}">Home</a></li>
+                <li><a href="{{ url_for('about') }}" class="{% if request.endpoint == 'about' %}active{% endif %}">About</a></li>
+                {% if session.get('user') %}
+                <li><a href="{{ url_for('predict_form') }}" class="{% if request.endpoint in ['predict_form','predict'] %}active{% endif %}">Test Water</a></li>
+                <li><a href="{{ url_for('trends') }}" class="{% if request.endpoint == 'trends' %}active{% endif %}">Trends</a></li>
+                {% if session.get('role') == 'admin' %}
+                <li><a href="{{ url_for('admin_dashboard') }}" class="{% if request.endpoint == 'admin_dashboard' %}active{% endif %}">Admin</a></li>
+                {% endif %}
+                <li class="nav-user">
+                    <span class="user-badge">{{ session.get('name', 'User') }}</span>
+                    <a href="{{ url_for('logout') }}" class="btn-nav-sm">Logout</a>
+                </li>
+                {% else %}
+                <li><a href="{{ url_for('login') }}" class="btn-nav">Login</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-container">
+        {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">
+            <span>{{ message }}</span>
+            <button class="flash-close" onclick="this.parentElement.remove()">×</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <h4>💧 WaterGuard</h4>
+                    <p>ML-powered water quality prediction system. Making safe drinking water accessible through technology.</p>
+                </div>
+                <div>
+                    <h4>Project Info</h4>
+                    <p>UG Project 2025-26<br>
+                    Mohammed Hasan A<br>
+                    Guide: Sneha S<br>
+                    The Oxford College of Science</p>
+                </div>
+                <div>
+                    <h4>Tech Stack</h4>
+                    <p>Flask · XGBoost · Chart.js<br>
+                    Python · HTML/CSS · ReportLab</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 WaterGuard — Oxford College of Science. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile nav toggle
+        document.getElementById('navToggle').addEventListener('click', function() {
+            document.getElementById('navLinks').classList.toggle('show');
+            this.classList.toggle('open');
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

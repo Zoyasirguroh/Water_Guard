@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+{% block title %}Trends — WaterGuard{% endblock %}
+
+{% block content %}
+<div class="trends-page">
+    <h2 style="color: var(--primary-dark); margin-bottom: 4px;">📈 Water Quality Trends</h2>
+    <p style="color: var(--text-muted); margin-bottom: 30px;">Track your test history and monitor parameter changes over time.</p>
+
+    {% if predictions|length == 0 %}
+    <div class="empty-state">
+        <div class="empty-icon">📊</div>
+        <p>No tests recorded yet. Run your first water quality test to see trends.</p>
+        <a href="{{ url_for('predict_form') }}" class="btn btn-primary">🧪 Test Water Now</a>
+    </div>
+    {% else %}
+
+    <!-- Summary Stats -->
+    <div class="stat-grid">
+        <div class="stat-card">
+            <div class="stat-num">{{ predictions|length }}</div>
+            <div class="stat-label">Total Tests</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num" style="color: var(--success);">{{ predictions|selectattr('result', 'equalto', 'Potable')|list|length }}</div>
+            <div class="stat-label">Potable</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num" style="color: var(--danger);">{{ predictions|selectattr('result', 'equalto', 'Hazardous')|list|length }}</div>
+            <div class="stat-label">Hazardous</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num">{{ "%.1f"|format(predictions|map(attribute='confidence')|list|sum / predictions|length) }}%</div>
+            <div class="stat-label">Avg Confidence</div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-grid">
+        <div class="chart-container">
+            <h3>Prediction Results Over Time</h3>
+            <canvas id="resultsChart" height="220"></canvas>
+        </div>
+        <div class="chart-container">
+            <h3>pH Trend</h3>
+            <canvas id="phChart" height="220"></canvas>
+        </div>
+        <div class="chart-container">
+            <h3>Turbidity Trend</h3>
+            <canvas id="turbidityChart" height="220"></canvas>
+        </div>
+        <div class="chart-container">
+            <h3>Confidence Score Trend</h3>
+            <canvas id="confChart" height="220"></canvas>
+        </div>
+    </div>
+
+    <!-- Test History Table -->
+    <div class="card" style="margin-top: 24px; padding: 0; overflow: hidden;">
+        <div style="padding: 20px 24px 0;">
+            <h3 style="color: var(--primary-dark);">Test History</h3>
+        </div>
+        <div class="history-table" style="padding: 12px;">
+            <table class="risk-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Date</th>
+                        <th>Result</th>
+                        <th>Confidence</th>
+                        <th>pH</th>
+                        <th>Turbidity</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in predictions|reverse %}
+                    <tr>
+                        <td style="font-family: var(--mono); font-size: 0.8rem;">{{ p.id }}</td>
+                        <td>{{ p.timestamp[:16].replace('T', ' ') }}</td>
+                        <td>
+                            <span class="status-badge {{ 'status-safe' if p.result == 'Potable' else 'status-danger' }}">
+                                {{ p.result }}
+                            </span>
+                        </td>
+                        <td>{{ p.confidence }}%</td>
+                        <td>{{ "%.1f"|format(p.input_data.ph) }}</td>
+                        <td>{{ "%.1f"|format(p.input_data.Turbidity) }}</td>
+                        <td>
+                            {% if p.result == 'Potable' %}
+                            <a href="{{ url_for('certificate', pred_id=p.id) }}" class="btn btn-sm btn-outline">📜 Cert</a>
+                            {% else %}
+                            <span style="color: var(--text-muted); font-size: 0.8rem;">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if predictions|length > 0 %}
+<script>
+fetch('{{ url_for("trend_data") }}')
+    .then(r => r.json())
+    .then(data => {
+        const labels = data.map((d, i) => 'Test ' + (i + 1));
+        const colors_res = data.map(d => d.result === 'Potable' ? 'rgba(10,110,92,0.7)' : 'rgba(217,83,79,0.7)');
+
+        // Results chart
+        new Chart(document.getElementById('resultsChart'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Confidence %',
+                    data: data.map(d => d.confidence),
+                    backgroundColor: colors_res,
+                    borderRadius: 4,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, max: 100 } }
+            }
+        });
+
+        // pH chart
+        new Chart(document.getElementById('phChart'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'pH',
+                    data: data.map(d => d.ph),
+                    borderColor: '#0a6e5c',
+                    backgroundColor: 'rgba(10,110,92,0.1)',
+                    fill: true,
+                    tension: 0.3,
+                }, {
+                    label: 'Upper Limit (8.5)',
+                    data: data.map(() => 8.5),
+                    borderColor: '#d9534f',
+                    borderDash: [5, 5],
+                    pointRadius: 0,
+                    fill: false,
+                }, {
+                    label: 'Lower Limit (6.5)',
+                    data: data.map(() => 6.5),
+                    borderColor: '#f0ad4e',
+                    borderDash: [5, 5],
+                    pointRadius: 0,
+                    fill: false,
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+
+        // Turbidity chart
+        new Chart(document.getElementById('turbidityChart'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Turbidity (NTU)',
+                    data: data.map(d => d.Turbidity),
+                    borderColor: '#12a88a',
+                    backgroundColor: 'rgba(18,168,138,0.1)',
+                    fill: true,
+                    tension: 0.3,
+                }, {
+                    label: 'WHO Limit (4 NTU)',
+                    data: data.map(() => 4),
+                    borderColor: '#d9534f',
+                    borderDash: [5, 5],
+                    pointRadius: 0,
+                    fill: false,
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+
+        // Confidence chart
+        new Chart(document.getElementById('confChart'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Confidence %',
+                    data: data.map(d => d.confidence),
+                    borderColor: '#f0c040',
+                    backgroundColor: 'rgba(240,192,64,0.15)',
+                    fill: true,
+                    tension: 0.3,
+                    pointBackgroundColor: colors_res,
+                    pointRadius: 5,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: 'bottom' } },
+                scales: { y: { beginAtZero: true, max: 100 } }
+            }
+        });
+    });
+</script>
+{% endif %}
+{% endblock %}

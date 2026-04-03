@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Test Water — WaterGuard{% endblock %}
+
+{% block content %}
+<div class="predict-page">
+    <h2 style="color: var(--primary-dark);">🧪 Water Quality Test</h2>
+    <p style="color: var(--text-muted); margin-bottom: 8px;">Enter your water sample sensor readings below. All 9 parameters are required.</p>
+
+    <form method="POST" action="{{ url_for('predict_form') }}" id="predictForm">
+        <div class="predict-grid">
+            {% for feat, info in thresholds.items() %}
+            <div class="param-card">
+                <label>
+                    {% if feat == 'ph' %}🔬{% elif feat == 'Turbidity' %}🌊{% elif feat == 'Solids' %}🧂{% elif feat == 'Chloramines' %}🧪{% elif feat == 'Sulfate' %}⚗️{% elif feat == 'Conductivity' %}⚡{% elif feat == 'Organic_carbon' %}🍃{% elif feat == 'Trihalomethanes' %}☠️{% elif feat == 'Hardness' %}💎{% endif %}
+                    {{ info.label }}
+                </label>
+                <div class="param-range">
+                    {% if feat == 'ph' %}
+                    Safe range: {{ info.min }} – {{ info.max }}
+                    {% else %}
+                    WHO limit: < {{ info.max }} {{ info.unit }}
+                    {% endif %}
+                </div>
+                <input type="number" name="{{ feat }}" step="any" required
+                       placeholder="e.g. {% if feat == 'ph' %}7.2{% elif feat == 'Hardness' %}180{% elif feat == 'Solids' %}20000{% elif feat == 'Chloramines' %}6.5{% elif feat == 'Sulfate' %}300{% elif feat == 'Conductivity' %}400{% elif feat == 'Organic_carbon' %}12{% elif feat == 'Trihalomethanes' %}60{% elif feat == 'Turbidity' %}3.5{% endif %}">
+            </div>
+            {% endfor %}
+        </div>
+
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px;">
+            <button type="submit" class="btn btn-primary btn-lg">🔍 Predict Water Quality</button>
+            <button type="button" class="btn btn-outline" onclick="fillSample('safe')">Fill Safe Sample</button>
+            <button type="button" class="btn btn-outline" onclick="fillSample('unsafe')">Fill Unsafe Sample</button>
+            <button type="reset" class="btn btn-outline">Clear All</button>
+        </div>
+    </form>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function fillSample(type) {
+    const safe = {
+        'ph': 7.2, 'Hardness': 180, 'Solids': 18000,
+        'Chloramines': 5.5, 'Sulfate': 280, 'Conductivity': 380,
+        'Organic_carbon': 10, 'Trihalomethanes': 55, 'Turbidity': 3.0
+    };
+    const unsafe = {
+        'ph': 4.5, 'Hardness': 310, 'Solids': 45000,
+        'Chloramines': 10.2, 'Sulfate': 420, 'Conductivity': 650,
+        'Organic_carbon': 22, 'Trihalomethanes': 95, 'Turbidity': 5.8
+    };
+    const values = type === 'safe' ? safe : unsafe;
+    for (const [name, val] of Object.entries(values)) {
+        const input = document.querySelector(`input[name="${name}"]`);
+        if (input) input.value = val;
+    }
+}
+</script>
+{% endblock %}
